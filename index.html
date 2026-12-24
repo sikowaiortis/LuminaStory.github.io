@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuminaStory — Generator Cerita Anak</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF7F2',
+            card: '#FFFFFF',
+            tealBrand: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+            },
+            amberSoft: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              200: '#FDE68A',
+              600: '#D97706',
+              800: '#92400E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+    }
+    .story-prose {
+      line-height: 1.85;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .print-full { width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: none !important; }
+    }
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF7F2; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Header Utama -->
+  <header class="no-print sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-tealBrand-600 text-white flex items-center justify-center shadow-sm font-display font-extrabold text-lg">
+          L
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-tight">LuminaStory</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Generator Cerita Anak Edukatif &amp; Panduan Baca Nyaring</p>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi Mobile -->
+      <div class="flex lg:hidden bg-stone-100 p-1 rounded-xl border border-stone-200">
+        <button id="tabBtnStudio" onclick="switchMobileTab('studio')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-tealBrand-700 shadow-sm transition">
+          Studio
+        </button>
+        <button id="tabBtnReader" onclick="switchMobileTab('reader')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">
+          Ruang Baca
+        </button>
+      </div>
+
+      <!-- Aksi Cepat Desktop -->
+      <div class="hidden sm:flex items-center gap-2">
+        <button onclick="randomizeAll()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amberSoft-100 text-amberSoft-800 hover:bg-amberSoft-200 transition flex items-center gap-1.5">
+          <span>✨</span> Mode Kejutan
+        </button>
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 transition">
+          Cetak PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama 2 Panel -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 lg:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- PANEL KIRI: STUDIO PARAMETER -->
+      <section id="panelStudio" class="no-print lg:col-span-4 bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <div>
+            <h2 class="font-display font-bold text-slate-800 text-base">Studio Parameter</h2>
+            <p class="text-xs text-slate-500">Atur nilai moral, usia, dan tokoh cerita</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-tealBrand-50 text-tealBrand-700 border border-tealBrand-100">
+            Siap Pakai
+          </span>
+        </div>
+
+        <!-- Preset Cepat -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Preset Cerita Cepat</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="applyPreset(0)" class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 text-slate-600 font-medium transition">Jujur di Hutan</button>
+            <button onclick="applyPreset(1)" class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 text-slate-600 font-medium transition">Berbagi di Pesisir</button>
+            <button onclick="applyPreset(2)" class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 text-slate-600 font-medium transition">Berani Gagal (Sains)</button>
+            <button onclick="applyPreset(3)" class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 text-slate-600 font-medium transition">Pengantar Tidur</button>
+          </div>
+        </div>
+
+        <!-- Usia Target -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Usia Target</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-age="3-5" onclick="selectAge('3-5')" class="age-btn px-2 py-2 rounded-xl text-xs font-semibold border transition text-center bg-tealBrand-600 text-white border-tealBrand-600">
+              3–5 thn<br><span class="text-[10px] font-normal opacity-90">PAUD/TK</span>
+            </button>
+            <button type="button" data-age="6-8" onclick="selectAge('6-8')" class="age-btn px-2 py-2 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-600 border-stone-200 hover:border-tealBrand-500">
+              6–8 thn<br><span class="text-[10px] font-normal opacity-80">SD Awal</span>
+            </button>
+            <button type="button" data-age="9-12" onclick="selectAge('9-12')" class="age-btn px-2 py-2 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-600 border-stone-200 hover:border-tealBrand-500">
+              9–12 thn<br><span class="text-[10px] font-normal opacity-80">SD Lanjut</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pesan Moral -->
+        <div>
+          <label for="inputMoral" class="block text-xs font-semibold text-slate-700 mb-1">Pesan Moral / Nilai Utama</label>
+          <input id="inputMoral" type="text" value="Kejujuran & Tanggung Jawab" placeholder="mis. Kejujuran, Berbagi, Empati..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-tealBrand-500/30 focus:border-tealBrand-500" />
+          <div class="flex flex-wrap gap-1 mt-1.5">
+            <button type="button" onclick="setMoral('Kejujuran')" class="text-[10px] px-2 py-0.5 rounded bg-amberSoft-50 text-amberSoft-800 border border-amberSoft-200">Kejujuran</button>
+            <button type="button" onclick="setMoral('Berbagi')" class="text-[10px] px-2 py-0.5 rounded bg-amberSoft-50 text-amberSoft-800 border border-amberSoft-200">Berbagi</button>
+            <button type="button" onclick="setMoral('Berani Gagal')" class="text-[10px] px-2 py-0.5 rounded bg-amberSoft-50 text-amberSoft-800 border border-amberSoft-200">Berani Gagal</button>
+            <button type="button" onclick="setMoral('Peduli Lingkungan')" class="text-[10px] px-2 py-0.5 rounded bg-amberSoft-50 text-amberSoft-800 border border-amberSoft-200">Peduli Lingkungan</button>
+          </div>
+        </div>
+
+        <!-- Topik Edukasi -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inputTopic" class="block text-xs font-semibold text-slate-700 mb-1">Topik Edukasi</label>
+            <select id="inputTopic" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-tealBrand-500/30">
+              <option value="Sains">Sains Alam</option>
+              <option value="Matematika Dasar">Matematika Dasar</option>
+              <option value="Literasi Finansial">Literasi Finansial</option>
+              <option value="Budaya Nusantara">Budaya Nusantara</option>
+              <option value="Kesehatan & Kebersihan">Kesehatan/Kebersihan</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputLength" class="block text-xs font-semibold text-slate-700 mb-1">Panjang Cerita</label>
+            <select id="inputLength" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-tealBrand-500/30">
+              <option value="3">Singkat (3 Babak)</option>
+              <option value="5" selected>Sedang (5 Babak)</option>
+              <option value="7">Panjang (7 Babak)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tokoh Utama & Pendamping -->
+        <div class="space-y-2 p-3 rounded-xl bg-stone-50 border border-stone-200/70">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">Tokoh Cerita</label>
+            <button type="button" onclick="randomizeCharacters()" class="text-[11px] font-semibold text-tealBrand-700 hover:underline">
+              🎲 Acak Tokoh
+            </button>
+          </div>
+          <input id="inputMainChar" type="text" value="Bima (Anak Kancil yang ingin tahu)" placeholder="Tokoh Utama" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs bg-white" />
+          <input id="inputSideChar" type="text" value="Sora (Burung Hantu yang tenang)" placeholder="Tokoh Pendamping" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs bg-white" />
+        </div>
+
+        <!-- Latar & Nuansa -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inputSetting" class="block text-xs font-semibold text-slate-700 mb-1">Latar Tempat</label>
+            <select id="inputSetting" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+              <option value="Hutan Hujan">Hutan Hujan</option>
+              <option value="Sekolah">Sekolah</option>
+              <option value="Pesisir Pantai">Pesisir Pantai</option>
+              <option value="Pasar Malam">Pasar Malam</option>
+              <option value="Luar Angkasa">Luar Angkasa</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputMood" class="block text-xs font-semibold text-slate-700 mb-1">Nuansa</label>
+            <select id="inputMood" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+              <option value="Ceria">Ceria</option>
+              <option value="Hangat/Pengantar Tidur">Hangat / Tidur</option>
+              <option value="Petualangan">Petualangan</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mode Bahasa -->
+        <div>
+          <label for="inputLang" class="block text-xs font-semibold text-slate-700 mb-1">Mode Bahasa</label>
+          <select id="inputLang" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+            <option value="id">Bahasa Indonesia</option>
+            <option value="en">English</option>
+            <option value="bi">Bilingual (ID + EN)</option>
+          </select>
+        </div>
+
+        <!-- Catatan Khusus -->
+        <div>
+          <label for="inputNote" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Khusus Pendidik/Orang Tua</label>
+          <textarea id="inputNote" rows="2" placeholder="mis. anak sedang belajar merapikan mainan atau beradaptasi dengan adik baru..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-tealBrand-500/30"></textarea>
+        </div>
+
+        <!-- Tombol Aksi Utama -->
+        <div class="pt-1 space-y-2">
+          <button onclick="generateStory()" class="w-full py-2.5 rounded-xl bg-tealBrand-600 hover:bg-tealBrand-700 text-white font-display font-bold text-sm shadow-sm transition active:scale-[0.99]">
+            Buat Cerita Sekarang
+          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="copyStory()" class="py-2 rounded-xl border border-stone-200 text-xs font-semibold text-slate-700 hover:bg-stone-50 transition">
+              Salin
+            </button>
+            <button onclick="downloadFile('md')" class="py-2 rounded-xl border border-stone-200 text-xs font-semibold text-slate-700 hover:bg-stone-50 transition">
+              .MD
+            </button>
+            <button onclick="downloadFile('txt')" class="py-2 rounded-xl border border-stone-200 text-xs font-semibold text-slate-700 hover:bg-stone-50 transition">
+              .TXT
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL KANAN: RUANG BACA & KIT PENDIDIK -->
+      <section id="panelReader" class="hidden lg:block lg:col-span-8 space-y-5 print-full">
+
+        <!-- Header Cerita -->
+        <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="badgeAge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-tealBrand-50 text-tealBrand-700 border border-tealBrand-100">Usia 3–5 Tahun</span>
+            <span id="badgeTime" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-stone-100 text-slate-600">~4 menit baca</span>
+            <span id="badgeMood" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amberSoft-50 text-amberSoft-800 border border-amberSoft-200">Ceria</span>
+          </div>
+          <h2 id="storyTitle" class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mb-1.5">
+            Rahasia Lentera Daun di Hutan Hujan
+          </h2>
+          <p id="storyMoralSummary" class="text-sm text-slate-600">
+            Nilai moral: <strong class="text-tealBrand-700">Kejujuran &amp; Tanggung Jawab</strong> — tumbuh lewat pilihan tokoh saat menghadapi situasi tak terduga.
+          </p>
+
+          <!-- Navigasi Mode Baca -->
+          <div class="no-print mt-4 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="btnModeChapter" onclick="setReadMode('chapter')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-tealBrand-600 text-white transition">
+                Per Babak
+              </button>
+              <button id="btnModeScroll" onclick="setReadMode('scroll')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600 hover:bg-stone-200 transition">
+                Mode Baca Nyaring (Semua)
+              </button>
+            </div>
+            <div id="chapterPager" class="flex items-center gap-2">
+              <button onclick="changeChapter(-1)" class="px-3 py-1.5 rounded-lg border border-stone-200 text-xs font-semibold text-slate-700 hover:bg-stone-50">← Prev</button>
+              <span id="chapterIndicator" class="text-xs font-semibold text-slate-600 min-w-[70px] text-center">Babak 1 / 5</span>
+              <button onclick="changeChapter(1)" class="px-3 py-1.5 rounded-lg border border-stone-200 text-xs font-semibold text-slate-700 hover:bg-stone-50">Next →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kontainer Babak Cerita -->
+        <div id="chaptersContainer" class="space-y-4"></div>
+
+        <!-- Quick Refinement Chips -->
+        <div class="no-print bg-white rounded-2xl border border-stone-200/90 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-display font-bold text-sm text-slate-800">Revisi Cepat</h3>
+            <span class="text-[11px] text-slate-500">Klik untuk menyempurnakan cerita</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="refineStory('lucu')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 text-slate-700 transition">😄 Lebih lucu</button>
+            <button onclick="refineStory('tidur')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 text-slate-700 transition">🌙 Lebih lembut untuk tidur</button>
+            <button onclick="refineStory('moral')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 text-slate-700 transition">💛 Perkuat pesan moral</button>
+            <button onclick="refineStory('sains')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 text-slate-700 transition">🔬 Tambah fakta sains</button>
+            <button onclick="refineStory('akhir')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 text-slate-700 transition">🔄 Ubah akhir cerita</button>
+          </div>
+        </div>
+
+        <!-- Kit Pendidik & Orang Tua -->
+        <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex items-center gap-2 border-b border-stone-100 pb-3">
+            <span class="text-lg">📚</span>
+            <div>
+              <h3 class="font-display font-bold text-slate-900 text-base">Panduan Orang Tua &amp; Guru (Educator Kit)</h3>
+              <p class="text-xs text-slate-500">Pertanyaan reflektif, aktivitas mikro 5–10 menit, dan kosakata baru</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-tealBrand-50/60 border border-tealBrand-100">
+              <h4 class="font-bold text-xs uppercase tracking-wide text-tealBrand-800 mb-2">3 Pertanyaan Reflektif</h4>
+              <ol id="kitQuestions" class="list-decimal list-inside text-sm text-slate-700 space-y-1.5"></ol>
+            </div>
+            <div class="p-4 rounded-xl bg-amberSoft-50/80 border border-amberSoft-200/70">
+              <h4 class="font-bold text-xs uppercase tracking-wide text-amberSoft-800 mb-2">Aktivitas Mikro (5–10 Menit)</h4>
+              <p id="kitActivity" class="text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-xs uppercase tracking-wide text-slate-500 mb-2">Glosarium Mini (Kosakata Baru)</h4>
+            <div id="kitVocab" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs text-slate-600 leading-relaxed">
+            <strong>Catatan Adaptasi Sensori &amp; Perhatian Khusus:</strong> Bacakan dengan ritme lebih pelan, kurangi suara berbisik/kejutan mendadak jika anak sensitif terhadap audio, dan gunakan jeda visual (menunjuk gambar atau properti nyata) di setiap pergantian babak.
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg">
+    Berhasil!
+  </div>
+
+  <script>
+    // State Aplikasi
+    let state = {
+      age: '3-5',
+      readMode: 'chapter', // 'chapter' | 'scroll'
+      currentChapter: 0,
+      story: null
+    };
+
+    const randomCharacters = [
+      ['Kiko (Anak Kelinci yang cepat cemas)', 'Momo (Kura-kura yang sabar)'],
+      ['Raka (Anak Cendrawasih yang suka bernyanyi)', 'Lina (Rusa kecil yang teliti)'],
+      ['Naya (Robot penjaga kebun)', 'Tobi (Kucing oranye yang penasaran)'],
+      ['Bima (Anak Kancil yang ingin tahu)', 'Sora (Burung Hantu yang tenang)'],
+      ['Dara (Anak Penyu yang pemberani)', 'Piko (Bintang Laut yang ceria)']
+    ];
+
+    const presets = [
+      { age: '3-5', moral: 'Kejujuran', topic: 'Sains', main: 'Bima (Anak Kancil yang ingin tahu)', side: 'Sora (Burung Hantu yang tenang)', setting: 'Hutan Hujan', mood: 'Ceria', length: '3', lang: 'id' },
+      { age: '6-8', moral: 'Berbagi', topic: 'Budaya Nusantara', main: 'Dara (Anak Penyu yang pemberani)', side: 'Piko (Bintang Laut yang ceria)', setting: 'Pesisir Pantai', mood: 'Petualangan', length: '5', lang: 'id' },
+      { age: '9-12', moral: 'Berani Gagal', topic: 'Sains', main: 'Naya (Robot penjaga kebun)', side: 'Tobi (Kucing oranye yang penasaran)', setting: 'Sekolah', mood: 'Petualangan', length: '5', lang: 'bi' },
+      { age: '3-5', moral: 'Mengelola Emosi', topic: 'Kesehatan & Kebersihan', main: 'Kiko (Anak Kelinci yang cepat cemas)', side: 'Momo (Kura-kura yang sabar)', setting: 'Hutan Hujan', mood: 'Hangat/Pengantar Tidur', length: '3', lang: 'id' }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function switchMobileTab(tab) {
+      const studio = document.getElementById('panelStudio');
+      const reader = document.getElementById('panelReader');
+      const btnStudio = document.getElementById('tabBtnStudio');
+      const btnReader = document.getElementById('tabBtnReader');
+
+      if (tab === 'studio') {
+        studio.classList.remove('hidden');
+        reader.classList.add('hidden');
+        btnStudio.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-tealBrand-700 shadow-sm transition';
+        btnReader.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
+      } else {
+        studio.classList.add('hidden');
+        reader.classList.remove('hidden');
+        btnReader.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-tealBrand-700 shadow-sm transition';
+        btnStudio.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
+      }
+    }
+
+    function selectAge(age) {
+      state.age = age;
+      document.querySelectorAll('.age-btn').forEach(btn => {
+        if (btn.dataset.age === age) {
+          btn.className = 'age-btn px-2 py-2 rounded-xl text-xs font-semibold border transition text-center bg-tealBrand-600 text-white border-tealBrand-600';
+        } else {
+          btn.className = 'age-btn px-2 py-2 rounded-xl text-xs font-semibold border transition text-center bg-white text-slate-600 border-stone-200 hover:border-tealBrand-500';
+        }
+      });
+    }
+
+    function setMoral(val) {
+      document.getElementById('inputMoral').value = val;
+    }
+
+    function randomizeCharacters() {
+      const pick = randomCharacters[Math.floor(Math.random() * randomCharacters.length)];
+      document.getElementById('inputMainChar').value = pick[0];
+      document.getElementById('inputSideChar').value = pick[1];
+      showToast('Tokoh baru dipilih!');
+    }
+
+    function applyPreset(idx) {
+      const p = presets[idx];
+      selectAge(p.age);
+      document.getElementById('inputMoral').value = p.moral;
+      document.getElementById('inputTopic').value = p.topic;
+      document.getElementById('inputMainChar').value = p.main;
+      document.getElementById('inputSideChar').value = p.side;
+      document.getElementById('inputSetting').value = p.setting;
+      document.getElementById('inputMood').value = p.mood;
+      document.getElementById('inputLength').value = p.length;
+      document.getElementById('inputLang').value = p.lang;
+      generateStory();
+      showToast('Preset cerita diterapkan!');
+    }
+
+    function randomizeAll() {
+      const idx = Math.floor(Math.random() * presets.length);
+      applyPreset(idx);
+    }
+
+    function buildStoryData() {
+      const moral = document.getElementById('inputMoral').value.trim() || 'Kejujuran';
+      const topic = document.getElementById('inputTopic').value;
+      const mainRaw = document.getElementById('inputMainChar').value.trim() || 'Bima (Anak Kancil)';
+      const sideRaw = document.getElementById('inputSideChar').value.trim() || 'Sora (Burung Hantu)';
+      const mainName = mainRaw.split('(')[0].trim();
+      const sideName = sideRaw.split('(')[0].trim();
+      const setting = document.getElementById('inputSetting').value;
+      const mood = document.getElementById('inputMood').value;
+      const length = parseInt(document.getElementById('inputLength').value, 10);
+      const lang = document.getElementById('inputLang').value;
+      const note = document.getElementById('inputNote').value.trim();
+
+      const ageLabel = state.age === '3-5' ? 'Usia 3–5 Tahun (PAUD/TK)' : state.age === '6-8' ? 'Usia 6–8 Tahun (SD Awal)' : 'Usia 9–12 Tahun (SD Lanjut)';
+      const readTime = length === 3 ? '~2–3 menit baca' : length === 5 ? '~5 menit baca' : '~7 menit baca';
+      const toneCue = mood === 'Hangat/Pengantar Tidur' ? 'suara lembut & pelan' : mood === 'Petualangan' ? 'penuh semangat' : 'hangat & ceria';
+
+      const baseChapters = [
+        {
+          title: `Pagi yang Mengejutkan di ${setting}`,
+          cue: `[${toneCue}]`,
+          text: `${mainName} melangkah pelan di ${setting}. Angin berembus *wuuush*, membawa aroma dedaunan segar. Di dekat jalan setapak, ia menemukan sebuah benda kecil yang berkilau dan tampak milik seseorang.`,
+          en: `${mainName} walked slowly through the ${setting}. A gentle breeze went *whoosh*, carrying a fresh scent. Near the path, a tiny shiny object rested quietly.`,
+          pause: `Menurutmu, benda apa yang ditemukan ${mainName}? Apa yang biasanya kamu lakukan jika menemukan barang milik teman?`,
+          prompt: `Warm children's storybook watercolor illustration, ${mainRaw} and ${sideRaw} discovering a small glowing lantern in ${setting}, soft morning sunlight, consistent character design, rounded gentle shapes.`
+        },
+        {
+          title: `Pertemuan dengan ${sideName}`,
+          cue: `[suara berbisik]`,
+          text: `Tak lama, ${sideName} datang menghampiri. "Wah, itu terlihat penting sekali," bisik ${sideName}. ${mainName} sempat ragu—sebenarnya ia ingin sekali menyimpannya, tetapi hatinya terasa sedikit tidak tenang.`,
+          en: `Soon, ${sideName} came closer. "That looks very important," whispered ${sideName}. ${mainName} felt hesitant for a moment.`,
+          pause: `Pernahkah kamu merasa ragu saat harus memilih antara keinginan sendiri dan melakukan hal yang benar?`,
+          prompt: `Children's picture book illustration, ${mainRaw} showing the glowing object to ${sideRaw} in ${setting}, warm golden rim light, expressive friendly faces, cohesive watercolor style.`
+        },
+        {
+          title: `Tantangan Kecil & ${topic}`,
+          cue: `[ekspresi penasaran]`,
+          text: `Mereka pun mencari petunjuk bersama dengan memperhatikan hal kecil di sekitar ${setting}. Sambil berjalan, ${sideName} mengingatkan bahwa dalam ${topic.toLowerCase()}, mengamati dengan sabar selalu membantu kita menemukan jawaban.`,
+          en: `Together they looked for clues around the ${setting}. Observing patiently helped them understand the problem step by step.`,
+          pause: `Petunjuk apa yang bisa kita perhatikan jika kita sedang mencari jalan keluar dari sebuah masalah?`,
+          prompt: `Storybook scene, ${mainRaw} and ${sideRaw} examining footprints and nature clues related to ${topic} in ${setting}, cozy atmosphere, soft teal and amber palette.`
+        },
+        {
+          title: `Keputusan yang Berani`,
+          cue: `[suara mantap]`,
+          text: `${mainName} menarik napas panjang, lalu tersenyum. Ia memutuskan untuk mempraktikkan ${moral.toLowerCase()} dengan mengembalikan benda itu secara langsung meski awalnya merasa gugup.${note ? ` (Catatan: ${note})` : ''}`,
+          en: `${mainName} took a deep breath and smiled, choosing ${moral.toLowerCase()} even while feeling a little nervous.`,
+          pause: `Bagaimana perasaan ${mainName} setelah berani mengambil keputusan yang baik?`,
+          prompt: `Heartwarming children's illustration, ${mainRaw} bravely returning the glowing lantern with ${sideRaw} smiling beside, soft warm sunset glow, clean pastel storybook style.`
+        },
+        {
+          title: `Senyum di Akhir Hari`,
+          cue: `[suara hangat & lega]`,
+          text: `Suasana di ${setting} terasa jauh lebih hangat. Semua merasa lega dan berterima kasih. ${mainName} belajar bahwa ${moral.toLowerCase()} membuat hati menjadi ringan seperti awan yang berarak pelan.`,
+          en: `The ${setting} felt warmer than ever. ${mainName} learned that ${moral.toLowerCase()} makes the heart feel light and peaceful.`,
+          pause: `Apa satu hal baik yang ingin kamu coba lakukan besok pagi?`,
+          prompt: `Peaceful ending illustration, ${mainRaw} and ${sideRaw} waving happily under soft glowing sky in ${setting}, comforting pastel watercolor, storybook finale.`
+        },
+        {
+          title: `Jejak Cerita Baru`,
+          cue: `[penuh rasa ingin tahu]`,
+          text: `Keesokan harinya, ${mainName} dan ${sideName} kembali menyusuri ${setting} dengan rencana kecil baru untuk menjaga tempat itu bersama teman-teman lainnya.`,
+          en: `The next day, ${mainName} and ${sideName} returned to the ${setting} with a kind plan to care for it together.`,
+          pause: `Siapa teman yang ingin kamu ajak bekerja sama melakukan kebaikan?`,
+          prompt: `Cheerful children's book illustration, ${mainRaw} and ${sideRaw} planning together on a wooden bench in ${setting}, bright cozy lighting, watercolor.`
+        },
+        {
+          title: `Cahaya yang Dibagikan`,
+          cue: `[suara tenang]`,
+          text: `Malam pun tiba dengan tenang. Lentera kecil itu kini bersinar di tengah ${setting}, menjadi pengingat bahwa kebaikan sekecil apa pun akan selalu menular kepada siapa saja yang melihatnya.`,
+          en: `Night arrived peacefully. The little lantern glowed softly as a reminder that every small act of kindness shines brightly.`,
+          pause: `Kalau kamu menjadi penulis, apa kalimat penutup favoritmu untuk cerita ini?`,
+          prompt: `Bedtime storybook watercolor illustration, softly glowing lantern in the peaceful ${setting} at dusk, ${mainRaw} and ${sideRaw} resting calmly, amber and deep teal tones.`
+        }
+      ];
+
+      const chapters = baseChapters.slice(0, length).map(ch => ({
+        ...ch,
+        displayText: lang === 'en' ? ch.en : lang === 'bi' ? `${ch.text}\n\n${ch.en}` : ch.text
+      }));
+
+      return {
+        title: `Petualangan ${mainName}: Rahasia ${moral} di ${setting}`,
+        ageLabel,
+        readTime,
+        mood,
+        moral,
+        chapters,
+        questions: [
+          `Apa bagian favoritmu dari perjalanan ${mainName} dan ${sideName}?`,
+          `Mengapa ${mainName} memilih ${moral.toLowerCase()} meski awalnya merasa ragu?`,
+          `Jika kamu berada di ${setting}, hal baik apa yang akan kamu lakukan?`
+        ],
+        activity: `Ajak anak menggambar 1 adegan favorit dari "${setting}" selama 5–10 menit, lalu minta mereka menceritakan ulang satu aksi ${moral.toLowerCase()} yang mereka lihat di rumah atau kelas.`,
+        vocab: [
+          { word: 'Sabar', def: 'Menunggu dengan tenang tanpa tergesa-gesa atau marah.' },
+          { word: 'Petunjuk', def: 'Tanda kecil yang membantu kita menemukan jawaban.' },
+          { word: 'Lega', def: 'Perasaan tenang setelah masalah selesai.' }
+        ]
+      };
+    }
+
+    function renderStory() {
+      const s = state.story;
+      if (!s) return;
+
+      document.getElementById('storyTitle').textContent = s.title;
+      document.getElementById('badgeAge').textContent = s.ageLabel;
+      document.getElementById('badgeTime').textContent = s.readTime;
+      document.getElementById('badgeMood').textContent = s.mood;
+      document.getElementById('storyMoralSummary').innerHTML = `Nilai moral: <strong class="text-tealBrand-700">${s.moral}</strong> — tumbuh alami lewat pilihan tokoh.`;
+
+      const container = document.getElementById('chaptersContainer');
+      container.innerHTML = '';
+
+      const chaptersToRender = state.readMode === 'scroll'
+        ? s.chapters.map((c, i) => ({ c, i }))
+        : [{ c: s.chapters[state.currentChapter], i: state.currentChapter }];
+
+      chaptersToRender.forEach(({ c, i }) => {
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-6 space-y-4';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-lg text-slate-900">Babak ${i + 1}: ${c.title}</h3>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-tealBrand-50 text-tealBrand-700 border border-tealBrand-100">${c.cue}</span>
+          </div>
+          <p class="story-prose text-slate-700 text-base whitespace-pre-line">${c.displayText}</p>
+          <div class="p-3.5 rounded-xl bg-amberSoft-50 border border-amberSoft-200/80">
+            <p class="text-[11px] font-bold uppercase tracking-wide text-amberSoft-800 mb-1">Jeda Diskusi (Pause &amp; Ask)</p>
+            <p class="text-sm text-amberSoft-800/90">${c.pause}</p>
+          </div>
+          <div class="no-print p-3 rounded-xl bg-stone-50 border border-stone-200/80 flex items-start justify-between gap-3">
+            <div class="text-xs text-slate-600 leading-relaxed">
+              <strong class="text-slate-700">Prompt Ilustrasi:</strong> ${c.prompt}
+            </div>
+            <button onclick="copyText(${JSON.stringify(c.prompt).replace(/"/g, '&quot;')})" class="shrink-0 px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-[11px] font-semibold text-slate-600 hover:text-tealBrand-700">
+              Salin
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('chapterIndicator').textContent = `Babak ${state.currentChapter + 1} / ${s.chapters.length}`;
+      document.getElementById('chapterPager').style.display = state.readMode === 'chapter' ? 'flex' : 'none';
+
+      // Educator Kit
+      document.getElementById('kitQuestions').innerHTML = s.questions.map(q => `<li>${q}</li>`).join('');
+      document.getElementById('kitActivity').textContent = s.activity;
+      document.getElementById('kitVocab').innerHTML = s.vocab.map(v => `
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80">
+          <div class="font-bold text-xs text-tealBrand-700 mb-0.5">${v.word}</div>
+          <div class="text-xs text-slate-600">${v.def}</div>
+        </div>
+      `).join('');
+    }
+
+    function generateStory() {
+      state.story = buildStoryData();
+      state.currentChapter = 0;
+      renderStory();
+      if (window.innerWidth < 1024) switchMobileTab('reader');
+      showToast('Cerita baru siap dibacakan!');
+    }
+
+    function setReadMode(mode) {
+      state.readMode = mode;
+      document.getElementById('btnModeChapter').className = mode === 'chapter'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-tealBrand-600 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600 hover:bg-stone-200 transition';
+      document.getElementById('btnModeScroll').className = mode === 'scroll'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-tealBrand-600 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-slate-600 hover:bg-stone-200 transition';
+      renderStory();
+    }
+
+    function changeChapter(delta) {
+      if (!state.story) return;
+      const next = state.currentChapter + delta;
+      if (next >= 0 && next < state.story.chapters.length) {
+        state.currentChapter = next;
+        renderStory();
+      }
+    }
+
+    function refineStory(type) {
+      if (!state.story) return;
+      state.story.chapters = state.story.chapters.map((ch, idx) => {
+        if (type === 'lucu') return { ...ch, displayText: ch.displayText + ' Tiba-tiba suara *kukuruyuk* terdengar dari balik semak dan membuat mereka tertawa kecil.' };
+        if (type === 'tidur') return { ...ch, cue: '[suara berbisik lembut]', displayText: ch.displayText.replace('!', '.') };
+        if (type === 'moral') return { ...ch, displayText: ch.displayText + ` Setiap langkah kecil yang didasari ${state.story.moral.toLowerCase()} selalu membawa kebaikan.` };
+        if (type === 'sains') return { ...ch, displayText: ch.displayText + ' Tahukah kamu? Pohon di hutan membantu menghasilkan oksigen segar setiap hari!' };
+        if (type === 'akhir' && idx === state.story.chapters.length - 1) return { ...ch, displayText: 'Akhirnya, mereka sepakat merayakan hari itu dengan berbagi buah manis bersama semua penghuni sekitar.' };
+        return ch;
+      });
+      if (type === 'tidur') state.story.mood = 'Hangat / Tidur';
+      renderStory();
+      showToast('Cerita diperbarui!');
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Teks disalin!');
+    }
+
+    function storyAsText(isMarkdown) {
+      const s = state.story;
+      let out = isMarkdown ? `# ${s.title}\n\n` : `${s.title}\n\n`;
+      out += `Usia: ${s.ageLabel} | Estimasi: ${s.readTime} | Nilai Moral: ${s.moral}\n\n`;
+      s.chapters.forEach((c, i) => {
+        out += isMarkdown ? `## Babak ${i + 1}: ${c.title} ${c.cue}\n` : `Babak ${i + 1}: ${c.title} ${c.cue}\n`;
+        out += `${c.displayText}\n\nJeda Diskusi: ${c.pause}\nPrompt Ilustrasi: ${c.prompt}\n\n`;
+      });
+      out += isMarkdown ? `## Educator Kit\n` : `EDUCATOR KIT\n`;
+      out += s.questions.map((q, i) => `${i + 1}. ${q}`).join('\n') + `\n\nAktivitas: ${s.activity}\n`;
+      return out;
+    }
+
+    function copyStory() {
+      if (!state.story) return;
+      copyText(storyAsText(false));
+    }
+
+    function downloadFile(ext) {
+      if (!state.story) return;
+      const content = storyAsText(ext === 'md');
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `luminastory.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Berhasil mengunduh .${ext.toUpperCase()}`);
+    }
+
+    // Inisialisasi awal
+    window.addEventListener('DOMContentLoaded', () => {
+      state.story = buildStoryData();
+      renderStory();
+    });
+  </script>
+</body>
+</html>
